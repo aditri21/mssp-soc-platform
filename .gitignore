@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/store.json
+deploy/certs/*.pem
+npm-debug.log

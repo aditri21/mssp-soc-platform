@@ -1,0 +1,50 @@
+{
+  "name": "mssp-soc-ai-platform",
+  "version": "3.8.0",
+  "description": "Multi-tenant MSSP SOC platform with multi-SIEM connectors (UTMStack, Wazuh, ELK), real-time event correlation, AI incident investigation, MITRE ATT&CK mapping, incident-response workflow, compliance and automated reporting.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/smoke.test.js",
+    "test:ar": "node tests/active-response.test.js",
+    "test:views": "node tests/live-views.test.js",
+    "test:feed": "node tests/threatfeed.test.js",
+    "test:ops": "node tests/ops-notify.test.js",
+    "test:secrets": "node tests/secrets-at-rest.test.js",
+    "test:login": "node tests/login-portal.test.js",
+    "test:investigate": "node tests/investigate-case.test.js",
+    "test:dates": "node tests/date-range.test.js",
+    "test:profile": "node tests/profile.test.js",
+    "test:favicon": "node tests/favicon.test.js",
+    "test:tls": "node tests/tls.test.js",
+    "test:playbook": "node tests/playbook-crud.test.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14",
+    "pdfkit": "^0.15.0",
+    "ws": "^8.18.0"
+  },
+  "keywords": [
+    "mssp",
+    "soc",
+    "siem",
+    "utmstack",
+    "xdr",
+    "soar",
+    "mitre-attack",
+    "ai",
+    "event-correlation",
+    "threat-intelligence"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

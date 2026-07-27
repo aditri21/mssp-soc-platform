@@ -1,0 +1,38 @@
+# MSSP SOC AI — VPS deployment reached by bare IP on port 80.
+#
+#   docker compose -f docker-compose.vps.yml up -d --build
+#   → http://<vps-ip>/
+#
+# The app itself is NOT published to the host: only nginx is reachable from the
+# internet, so port 8899 cannot be hit directly from outside.
+services:
+  mssp-soc:
+    build: .
+    image: mssp-soc-ai:2.8.3
+    container_name: mssp-soc
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "8899"                 # internal only — no host port published
+    volumes:
+      - soc-data:/app/data
+    networks: [socnet]
+
+  proxy:
+    image: nginx:alpine
+    container_name: mssp-soc-proxy
+    restart: unless-stopped
+    depends_on: [mssp-soc]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/nginx-ip.conf:/etc/nginx/conf.d/default.conf:ro
+      - certbot-www:/var/www/certbot
+    networks: [socnet]
+
+volumes:
+  soc-data:
+  certbot-www:
+networks:
+  socnet:

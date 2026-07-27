@@ -1,0 +1,32 @@
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+(async () => {
+  process.env.PORT='8942';
+  const { server } = require(path.resolve(__dirname,'..','server.js'));
+  await new Promise(r=>setTimeout(r,3000));
+  const html=fs.readFileSync(path.resolve(__dirname,'..','public','index.html'),'utf8');
+  const errors=[];
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'http://localhost:8942/',
+    beforeParse(w){ w.Chart=class{constructor(){this.data={labels:[],datasets:[{data:[0]}]};}update(){}destroy(){}resize(){}};w.Chart.defaults={color:'',font:{}};
+      w.WebSocket=class{constructor(){this.readyState=1;setTimeout(()=>this.onopen&&this.onopen(),0);}send(){}close(){}};w.WebSocket.OPEN=1;
+      w.HTMLCanvasElement.prototype.getContext=()=>({});
+      w.matchMedia=()=>({matches:false}); w.navigator.hardwareConcurrency=8;
+      w.fetch=(u,o)=>fetch('http://localhost:8942'+u,o).then(r=>({status:r.status,ok:r.ok,text:()=>r.text(),json:()=>r.json()}));
+      w.addEventListener('error',e=>errors.push((e.error&&e.error.message)||e.message));
+    }});
+  const w=dom.window;
+  await new Promise(r=>setTimeout(r,400));
+  await w.eval('doLogin("admin@mssp.local","ChangeMe!2026")');
+  await new Promise(r=>setTimeout(r,600));
+  await w.eval('go("settings")'); await new Promise(r=>setTimeout(r,300));
+  const hasLite = /Lite \(cepat\)/.test(w.document.getElementById('view-root').textContent);
+  const before = w.document.documentElement.classList.contains('perf');
+  w.eval('togglePerf()'); await new Promise(r=>setTimeout(r,200));
+  const after = w.document.documentElement.classList.contains('perf');
+  w.eval('togglePerf()'); await new Promise(r=>setTimeout(r,100));
+  const restored = w.document.documentElement.classList.contains('perf');
+  console.log('Lite toggle present:',hasLite,'| perf class before:',before,'-> after ON:',after,'-> after OFF:',restored);
+  console.log('RUNTIME ERRORS:',errors.length);
+  server.close();
+  process.exit((hasLite && !before && after && !restored && errors.length===0)?0:1);
+})();

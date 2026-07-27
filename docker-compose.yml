@@ -1,0 +1,40 @@
+services:
+  mssp-soc:
+    build: .
+    image: mssp-soc-ai:1.0.0
+    container_name: mssp-soc
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${APP_PORT:-8899}:8899"     # change APP_PORT in .env if 8899 is taken
+      # HTTPS langsung dari aplikasi (set TLS_ENABLED=true di .env).
+      # Container berjalan sebagai root sehingga port 443 boleh di-bind.
+      - "${APP_TLS_PORT:-443}:443"
+    volumes:
+      - soc-data:/app/data
+    # If UTMStack runs on the same Docker host (on-prem), reach it via the host:
+    #   UTMSTACK_BASE_URL=https://host.docker.internal:9090
+    # extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [socnet]
+
+  # OPTIONAL TLS reverse proxy. Disabled by default (it needs host ports 80/443).
+  # Enable with:  docker compose --profile proxy up -d
+  # Ports are overridable to avoid clashing with an existing web server.
+  proxy:
+    image: nginx:alpine
+    container_name: mssp-soc-proxy
+    restart: unless-stopped
+    profiles: ["proxy"]
+    depends_on: [mssp-soc]
+    ports:
+      - "${PROXY_HTTP_PORT:-8080}:80"
+      - "${PROXY_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    networks: [socnet]
+
+volumes:
+  soc-data:
+networks:
+  socnet:

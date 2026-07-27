@@ -1,0 +1,25 @@
+[Unit]
+Description=MSSP SOC AI Platform (UTMStack integration)
+Documentation=https://docs.utmstack.com/api-documentation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=soc
+Group=soc
+WorkingDirectory=/opt/mssp-soc
+EnvironmentFile=/opt/mssp-soc/.env
+ExecStart=/usr/bin/node /opt/mssp-soc/server.js
+Restart=on-failure
+RestartSec=5
+# hardening
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/mssp-soc/data
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

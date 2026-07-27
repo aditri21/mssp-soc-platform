@@ -1,0 +1,25 @@
+# ============================================================================
+#  MSSP SOC AI — HOST-NETWORK deployment
+#  Use this when UTMStack is reachable from the HOST (e.g. you log in at
+#  http://<ip> or http://<ip>:10001 in a browser on the same host/LAN) but a
+#  bridge-network container cannot reach it.
+#
+#  network_mode: host makes this container share the host's network, so it can
+#  reach the SAME URLs your browser reaches (http://127.0.0.1, http://<lan-ip>,
+#  http://<lan-ip>:10001, etc.).
+#
+#  Run:   docker compose -f docker-compose.hostnet.yml up -d --build
+#  App:   http://<host-ip>:8899   (PORT from .env; binds directly on the host)
+# ============================================================================
+services:
+  mssp-soc:
+    build: .
+    image: mssp-soc-ai:1.0.0
+    container_name: mssp-soc
+    restart: unless-stopped
+    env_file: .env
+    network_mode: host          # <-- share host network (Linux only)
+    volumes:
+      - soc-data:/app/data
+volumes:
+  soc-data:
